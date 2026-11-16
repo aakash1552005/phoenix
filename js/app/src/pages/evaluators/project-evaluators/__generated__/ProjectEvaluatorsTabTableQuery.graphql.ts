@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3b948a9d63fe6e0d8eb58272fc0d920b>>
+ * @generated SignedSource<<23f956398ec736e90ad728be5e7aabe1>>
  * @lightSyntaxTransform
  */
 
@@ -28,6 +28,17 @@ export type ProjectEvaluatorsTabTableQuery$data = {
   readonly projectEvaluators: {
     readonly edges: ReadonlyArray<{
       readonly node: {
+        readonly costSummary: {
+          readonly completion: {
+            readonly cost: number | null;
+          };
+          readonly prompt: {
+            readonly cost: number | null;
+          };
+          readonly total: {
+            readonly cost: number | null;
+          };
+        } | null;
         readonly enabled: boolean;
         readonly evaluationLoad: {
           readonly evaluationCount: number;
@@ -67,21 +78,7 @@ export type ProjectEvaluatorsTabTableQuery$data = {
           readonly runningCount: number;
           readonly status: ProjectEvaluatorRunStatus;
         };
-        readonly traceProject: {
-          readonly costSummary: {
-            readonly completion: {
-              readonly cost: number | null;
-            };
-            readonly prompt: {
-              readonly cost: number | null;
-            };
-            readonly total: {
-              readonly cost: number | null;
-            };
-          };
-          readonly id: string;
-          readonly traceCount: number;
-        };
+        readonly tracedEvaluationCount: number | null;
         readonly tracingEnabled: boolean;
       };
     }>;
@@ -363,7 +360,14 @@ v18 = {
   ],
   "storageKey": null
 },
-v19 = [
+v19 = {
+  "alias": null,
+  "args": (v16/*:: as any*/),
+  "kind": "ScalarField",
+  "name": "tracedEvaluationCount",
+  "storageKey": null
+},
+v20 = [
   {
     "alias": null,
     "args": null,
@@ -372,61 +376,42 @@ v19 = [
     "storageKey": null
   }
 ],
-v20 = {
+v21 = {
   "alias": null,
-  "args": null,
-  "concreteType": "Project",
+  "args": (v16/*:: as any*/),
+  "concreteType": "SpanCostSummary",
   "kind": "LinkedField",
-  "name": "traceProject",
+  "name": "costSummary",
   "plural": false,
   "selections": [
-    (v5/*:: as any*/),
     {
       "alias": null,
-      "args": (v16/*:: as any*/),
-      "kind": "ScalarField",
-      "name": "traceCount",
+      "args": null,
+      "concreteType": "CostBreakdown",
+      "kind": "LinkedField",
+      "name": "total",
+      "plural": false,
+      "selections": (v20/*:: as any*/),
       "storageKey": null
     },
     {
       "alias": null,
-      "args": (v16/*:: as any*/),
-      "concreteType": "SpanCostSummary",
+      "args": null,
+      "concreteType": "CostBreakdown",
       "kind": "LinkedField",
-      "name": "costSummary",
+      "name": "prompt",
       "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "CostBreakdown",
-          "kind": "LinkedField",
-          "name": "total",
-          "plural": false,
-          "selections": (v19/*:: as any*/),
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "CostBreakdown",
-          "kind": "LinkedField",
-          "name": "prompt",
-          "plural": false,
-          "selections": (v19/*:: as any*/),
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "CostBreakdown",
-          "kind": "LinkedField",
-          "name": "completion",
-          "plural": false,
-          "selections": (v19/*:: as any*/),
-          "storageKey": null
-        }
-      ],
+      "selections": (v20/*:: as any*/),
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "CostBreakdown",
+      "kind": "LinkedField",
+      "name": "completion",
+      "plural": false,
+      "selections": (v20/*:: as any*/),
       "storageKey": null
     }
   ],
@@ -486,7 +471,8 @@ return {
                   (v15/*:: as any*/),
                   (v17/*:: as any*/),
                   (v18/*:: as any*/),
-                  (v20/*:: as any*/)
+                  (v19/*:: as any*/),
+                  (v21/*:: as any*/)
                 ],
                 "storageKey": null
               }
@@ -561,7 +547,8 @@ return {
                   (v15/*:: as any*/),
                   (v17/*:: as any*/),
                   (v18/*:: as any*/),
-                  (v20/*:: as any*/)
+                  (v19/*:: as any*/),
+                  (v21/*:: as any*/)
                 ],
                 "storageKey": null
               }
@@ -574,16 +561,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "1399c2d35b603d3c994a9c0dd30f4144",
+    "cacheID": "b055053022c79008f89e8e01beaf70d7",
     "id": null,
     "metadata": {},
     "name": "ProjectEvaluatorsTabTableQuery",
     "operationKind": "query",
-    "text": "query ProjectEvaluatorsTabTableQuery(\n  $first: Int!\n  $timeRange: TimeRange!\n) {\n  evaluationQueue {\n    status\n    queuedCount\n  }\n  projectEvaluators(first: $first) {\n    edges {\n      node {\n        id\n        name\n        enabled\n        evaluationTarget\n        project {\n          id\n          name\n        }\n        evaluator {\n          __typename\n          kind\n          id\n        }\n        runSummary {\n          status\n          lastRunAt\n          queuedCount\n          runningCount\n          evaluatedCount\n          failedCount\n          clearedCount\n          oldestWaitingOrRetryingAt\n        }\n        tracingEnabled\n        evaluationLoad {\n          evaluationCount\n          meanEvaluationSeconds\n          shareOfEvaluationTime\n          excludesUntracedEvaluators\n        }\n        failureSummary(timeRange: $timeRange) {\n          failedCount\n          evaluatedCount\n          failureRate\n          lastFailedAt\n          lastError\n        }\n        lag(timeRange: $timeRange) {\n          p50Seconds\n          p95Seconds\n          p99Seconds\n        }\n        traceProject {\n          id\n          traceCount(timeRange: $timeRange)\n          costSummary(timeRange: $timeRange) {\n            total {\n              cost\n            }\n            prompt {\n              cost\n            }\n            completion {\n              cost\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query ProjectEvaluatorsTabTableQuery(\n  $first: Int!\n  $timeRange: TimeRange!\n) {\n  evaluationQueue {\n    status\n    queuedCount\n  }\n  projectEvaluators(first: $first) {\n    edges {\n      node {\n        id\n        name\n        enabled\n        evaluationTarget\n        project {\n          id\n          name\n        }\n        evaluator {\n          __typename\n          kind\n          id\n        }\n        runSummary {\n          status\n          lastRunAt\n          queuedCount\n          runningCount\n          evaluatedCount\n          failedCount\n          clearedCount\n          oldestWaitingOrRetryingAt\n        }\n        tracingEnabled\n        evaluationLoad {\n          evaluationCount\n          meanEvaluationSeconds\n          shareOfEvaluationTime\n          excludesUntracedEvaluators\n        }\n        failureSummary(timeRange: $timeRange) {\n          failedCount\n          evaluatedCount\n          failureRate\n          lastFailedAt\n          lastError\n        }\n        lag(timeRange: $timeRange) {\n          p50Seconds\n          p95Seconds\n          p99Seconds\n        }\n        tracedEvaluationCount(timeRange: $timeRange)\n        costSummary(timeRange: $timeRange) {\n          total {\n            cost\n          }\n          prompt {\n            cost\n          }\n          completion {\n            cost\n          }\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "d19ed8496bfc31df131d9c4c899e741c";
+(node as any).hash = "e1243d2acb66a71598053b54de826fc7";
 
 export default node;
