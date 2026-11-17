@@ -1965,3 +1965,8 @@ def test_orm_delete_behavior_agrees_with_foreign_keys() -> None:
                     if db != orm:
                         mismatches.append(f"{mapper.class_.__name__}.{rel.key}: FK {db}, ORM {orm}")
     assert not mismatches, "\n".join(sorted(mismatches))
+
+
+def test_spans_does_not_declare_cumulative_token_total_index() -> None:
+    span_index_names = {index.name for index in models.Base.metadata.tables["spans"].indexes}
+    assert "ix_cumulative_llm_token_count_total" not in span_index_names
