@@ -1,6 +1,6 @@
 import { css } from "@emotion/react";
 import type { ReactNode } from "react";
-import { startTransition, useEffect, useState } from "react";
+import { startTransition, useState } from "react";
 import { Focusable } from "react-aria";
 
 import {
@@ -12,6 +12,7 @@ import {
 } from "@phoenix/components";
 import type { BadgeVariant } from "@phoenix/components/core/badge";
 import { Badge } from "@phoenix/components/core/badge";
+import { useInterval } from "@phoenix/hooks/useInterval";
 import {
   formatQueueCount,
   MAX_QUEUE_COUNT,
@@ -32,17 +33,15 @@ const QUEUE_STATS_POLL_INTERVAL_MS = 30_000;
 
 /**
  * Polls the queue stats: a fetch key that changes on every poll or refresh.
- * Call it once per page, so the stats and charts refresh together.
+ * Call it once per page, so the stats and charts refresh together. Polling
+ * pauses while the page is hidden and polls once when it is shown again.
  */
 export function useQueueStatsPoll(refreshKey: string | number) {
   const [pollCount, setPollCount] = useState(0);
-  useEffect(() => {
-    const interval = setInterval(() => {
-      // Keep the current stats up while the next poll loads.
-      startTransition(() => setPollCount((count) => count + 1));
-    }, QUEUE_STATS_POLL_INTERVAL_MS);
-    return () => clearInterval(interval);
-  }, []);
+  useInterval(() => {
+    // Keep the current stats up while the next poll loads.
+    startTransition(() => setPollCount((count) => count + 1));
+  }, QUEUE_STATS_POLL_INTERVAL_MS);
   return { fetchKey: `${refreshKey}:${pollCount}` };
 }
 
